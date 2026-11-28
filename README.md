@@ -63,7 +63,7 @@ Download OULAD from <https://analyse.kmi.open.ac.uk/open-dataset> and unzip the 
 ```bash
 python run_pipeline.py
 ```
-Use `python run_pipeline.py --synthetic --quick` for a fast demo run (about 2 to 4 minutes). The full OULAD run takes longer, mostly for HMM model selection (K = 2 to 8, several random starts).
+Use `python run_pipeline.py --synthetic --quick` for a fast demo run (about 2 to 4 minutes). The full OULAD run takes longer, mostly for HMM model selection (K = 2 to 5, several random starts).
 
 ### 1.5 Open the dashboard on localhost
 ```bash
