@@ -1,0 +1,11 @@
+[project]
+name = "learn-pathway"
+version = "1.0.0"
+description = "Early detection of ineffective learning pathways with process mining and HMMs"
+requires-python = ">=3.10"
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]
+addopts = "-q"
+filterwarnings = ["ignore::DeprecationWarning", "ignore::FutureWarning"]

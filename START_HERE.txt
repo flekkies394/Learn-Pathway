@@ -1,0 +1,23 @@
+LEARN-PATHWAY - START HERE
+==========================
+
+You want: an installer (Learn-Pathway-Setup.exe) for 64-bit Windows 10/11.
+
+STEP 0  Uninstall any earlier test version (Settings -> Apps):
+        "PathwayLens" or "FlekkyLearningPathway".
+
+STEP 1  Extract this zip (right-click -> Extract All...) to a short path,
+        for example C:\Learn-Pathway, and open that folder.
+
+STEP 2  Double-click  BUILD_WINDOWS_EXE.bat
+        It prepares Python and the libraries, checks the code, builds
+        Learn-Pathway.exe and runs Inno Setup automatically (version 6 or 7).
+        First build: about 10-20 minutes. Rebuilds reuse earlier work.
+
+STEP 3  When it says ALL DONE, the folder "installer" opens.
+        Learn-Pathway-Setup.exe is the file to install or share.
+
+Using the program: open Learn-Pathway -> "Import data and run" ->
+"Choose Data" (select the .zip, or any CSV file in the data folder) ->
+"Run analysis". Progress, elapsed time and a Cancel button are shown.
+Full guide: WINDOWS_DESKTOP_GUIDE.md

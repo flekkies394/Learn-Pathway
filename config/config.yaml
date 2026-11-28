@@ -1,0 +1,111 @@
+# =====================================================================
+# Learn-Pathway - experiment configuration
+# Early Detection of Ineffective Learning Pathways in Self-Paced Online
+# Courses Using Process Mining and Hidden Markov Models
+#
+# Every setting that affects a result lives here, so a run can be
+# reproduced from (code version + this file + raw data).
+# =====================================================================
+
+project:
+  name: Learn-Pathway
+  seed: 42                      # fixed random seed (Section 3.9)
+
+paths:
+  raw_data: data/raw            # put the seven OULAD CSV files here
+  artifacts: artifacts          # pipeline outputs read by the dashboard
+
+data:
+  # auto      -> use OULAD if all seven CSVs are present, else synthetic demo data
+  # oulad     -> require the real OULAD files
+  # synthetic -> generate OULAD-schema demo data first (no real learners)
+  source: auto
+  modules: []                   # [] = all modules; e.g. [AAA, BBB] to subset
+  chunksize: 2000000            # rows per chunk when reading studentVle.csv
+  train_year: 2013              # temporal validation: train on 2013 ...
+  test_year: 2014               # ... test on 2014 presentations
+  exclude_unregistered_on_or_before_day: 0   # withdrew before module start
+
+outcomes:
+  unsuccessful: [Fail, Withdrawn]
+  successful: [Pass, Distinction]
+
+# Grouping of the 20 OULAD activity types into interpretable activities
+# (van der Aalst and Carmona, 2022: sensible abstraction level).
+activity_groups:
+  Homepage: [homepage]
+  Content: [oucontent, resource, page, subpage, url, folder, dualpane,
+            htmlactivity, dataplus, sharedsubpage, repeatactivity, glossary]
+  Quiz: [quiz, externalquiz, questionnaire]
+  Forum: [forumng]
+  Collaboration: [ouwiki, oucollaborate, ouelluminate]
+
+event_log:
+  # Tie-breaking rule for ordering activity groups recorded on the same day
+  # canonical | clicks_desc | random
+  tie_breaking: canonical
+  canonical_order: [Homepage, Content, Forum, Collaboration, Quiz, Other,
+                    Submit CMA, Submit TMA, Submit Exam]
+  sensitivity_rules: [canonical, clicks_desc, random]
+  sensitivity_sample_cases: 1500
+  include_assessment_events: true
+
+sequences:
+  max_weeks: 40
+  # weekly observation vector for the HMM (clicks are log1p-transformed)
+  hmm_features: [Content, Quiz, Forum, Homepage, active_days]
+
+process_mining:
+  noise_threshold: 0.2          # Inductive Miner infrequent (IMf)
+  use_pm4py: true               # formal Petri-net models and token replay (PM4Py)
+  pm4py_cases_per_group: 150    # seeded sample of learners per outcome group
+  pm4py_max_steps: 60           # collapsed trace length used for PM4Py models
+  pm4py_precision_cases: 50     # traces used for token-replay precision
+  pm4py_time_limit_seconds: 120 # each PM4Py job is stopped after this long
+  reference_edge_support: 0.5   # 'core pathway': edges used by >=50% of reference learners
+  variant_prefix_length: 6      # collapsed early-pathway variant length
+  top_variants: 15
+  motif_length: 3
+  motif_min_support: 30
+  intended_min_coverage: 0.15   # share of VLE sites with planned week_from
+
+hmm:
+  backend: numpy                # numpy (built-in Baum-Welch, as reported in Appendix A) | hmmlearn
+  state_range: [2, 5]           # K = 2..5 as reported in Section 3.6 (pilot used 2..8)
+  n_init: 4                     # random initialisations per K (local optima)
+  n_iter: 150
+  tol: 0.01
+  min_covar: 0.001
+  # bic        -> lowest BIC
+  # bic_elbow  -> smallest K after which BIC improves by < elbow_tolerance
+  # fixed      -> fixed_n_states
+  selection: bic                # lowest BIC within state_range, as reported in Section 3.6
+  elbow_tolerance: 0.02
+  fixed_n_states: 5
+  max_train_sequences: 6000
+  low_state_fraction: 0.6       # states ranked in the bottom 40% = low engagement
+  trajectory_clusters: 4
+  flow_weeks: [0, 4, 8, 12]
+
+early_detection:
+  cutoff_weeks: [4, 8, 12]
+  oof_folds: 5                  # out-of-fold references avoid target leakage
+  models: [logistic_regression, random_forest]
+  feature_sets: [baseline, baseline+process, baseline+hmm, hybrid]
+  target_recall: 0.75           # recall for the unsuccessful class is prioritised
+  priority_recall: 0.40         # stricter threshold for "Priority contact"
+  bootstrap: 1000
+  logistic_regression: {C: 1.0}
+  random_forest: {n_estimators: 300, max_depth: 10, min_samples_leaf: 10}
+  dashboard_model: logistic_regression
+  dashboard_feature_set: hybrid
+
+fairness:
+  attributes: [gender, age_band, imd_band, disability]
+  min_group_size: 30
+  ratio_tolerance: 0.8          # four-fifths style tolerance for recall ratio
+
+synthetic:
+  n_students: 4000
+  modules: [AAA, BBB, CCC, DDD]
+  presentations: [2013B, 2013J, 2014B, 2014J]

@@ -1,0 +1,8 @@
+Download OULAD from https://analyse.kmi.open.ac.uk/open-dataset
+(Kuzilek, Hlosta and Zdrahal, 2017) and unzip these seven files into this folder:
+
+  courses.csv  assessments.csv  vle.csv  studentInfo.csv
+  studentRegistration.csv  studentAssessment.csv  studentVle.csv
+
+Then run:  python run_pipeline.py
+If the files are missing, the pipeline uses synthetic demonstration data instead.
