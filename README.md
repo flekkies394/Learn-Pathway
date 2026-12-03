@@ -106,7 +106,7 @@ You can also do steps 1.4 to 1.6 from the **Run and Debug** panel (`Ctrl+Shift+D
   - The intended course structure is reconstructed from `vle.week_from` and assessment dates.
 - **HMM.**
   - Gaussian, diagonal covariance, on weekly log1p clicks per activity group plus active days. It is fitted with hmmlearn, with a NumPy Baum-Welch fallback.
-  - Fitted on 2013 presentations only, for K = 2 to 5 with several random starts per K. The rule `bic_elbow` picks the smallest K after which BIC improves by less than 2% (set `selection: bic` for pure BIC).
+  - Fitted on 2013 presentations only, for K = 2 to 5 with several random starts per K. Models are compared by BIC and the number of states with the lowest BIC is selected (section 3.6).
   - States are ordered by engagement and labelled from their emission profiles.
   - Viterbi decoding is used for description. Forward filtering (data up to week t only) is used for early detection.
 - **Early detection.**
